@@ -59,6 +59,6 @@ CloudProvider 版本查看及升级请参见：[CloudProvider 插件更新](/uk8
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
 | service.beta.kubernetes.io/ucloud-load-balancer-ip-version | ipv4 | 负载均衡的 IP 协议版本，枚举值为 ipv4 / dualstack。仅 ALB/NLB 创建时生效，已有负载均衡不支持切换；集群 Kubernetes 版本低于 1.21 时忽略 dualstack 并记录告警，按 ipv4 创建；CLB 配置该参数会被忽略并记录告警。双栈用法请参见[ALB/NLB 双栈 IPv6 使用说明](/uk8s/service/lb_ipv6_dualstack)。 |
-| service.beta.kubernetes.io/ucloud-load-balancer-ipv6-bandwidth | 2 | 双栈负载均衡的 IPv6 公网带宽，单位为 Mbps，取值范围 [1, 2000]，仅外网双栈负载均衡首次开通 IPv6 公网带宽时生效，开通后不支持修改。 |
+| service.beta.kubernetes.io/ucloud-load-balancer-ipv6-bandwidth | 2 | 双栈负载均衡的 IPv6 公网带宽，单位为 Mbps，取值范围 [1, 2000]，仅外网双栈负载均衡首次开通 IPv6 公网带宽时生效，开通后不支持修改。设置为 `0` 或负数表示不开通 IPv6 公网带宽，双栈负载均衡仅保留 IPv6 VIP，不提供 IPv6 公网访问。 |
 | service.beta.kubernetes.io/ucloud-load-balancer-ipv6-chargetype | dynamic | IPv6 公网带宽付费模式，枚举值为 dynamic（按时付费）、month（按月付费）、year（按年付费）。 |
 | service.beta.kubernetes.io/ucloud-load-balancer-ipv6-quantity | 1 | IPv6 公网带宽购买时长，chargetype 为 dynamic 时无需填写。 |

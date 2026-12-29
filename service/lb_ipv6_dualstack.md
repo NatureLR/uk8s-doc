@@ -19,7 +19,7 @@ UK8S 支持在创建 ALB/NLB 类型的 LoadBalancer Service 时开启双栈，�
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
 | service.beta.kubernetes.io/ucloud-load-balancer-ip-version | ipv4 | 负载均衡的 IP 协议版本，枚举值为 ipv4 / dualstack。仅 ALB/NLB 创建时生效，且不支持后续修改；集群 Kubernetes 版本低于 1.21 时忽略 dualstack 并记录告警，按 ipv4 创建；CLB 配置该参数会被忽略并记录告警。|
-| service.beta.kubernetes.io/ucloud-load-balancer-ipv6-bandwidth | 2 | IPv6 公网带宽，单位为 Mbps，取值范围 [1, 2000]，越界时会告警并取边界值。仅外网双栈负载均衡在首次开通 IPv6 公网带宽时生效。|
+| service.beta.kubernetes.io/ucloud-load-balancer-ipv6-bandwidth | 2 | IPv6 公网带宽，单位为 Mbps，取值范围 [1, 2000]，越界时会告警并取边界值。仅外网双栈负载均衡在首次开通 IPv6 公网带宽时生效。设置为 `0` 或负数表示不开通 IPv6 公网带宽。|
 | service.beta.kubernetes.io/ucloud-load-balancer-ipv6-chargetype | dynamic | IPv6 公网带宽付费模式，枚举值为 dynamic（按时付费）、month（按月付费）、year（按年付费）。|
 | service.beta.kubernetes.io/ucloud-load-balancer-ipv6-quantity | 1 | IPv6 公网带宽购买时长，chargetype 为 dynamic 时无需填写。|
 
@@ -90,7 +90,31 @@ spec:
     app: nginx-dualstack-outer
 ```
 
-## 5. 查看 VIP 与注意事项
+## 5. 不开通 IPv6 公网带宽
+
+外网双栈负载均衡默认会开通 IPv6 公网带宽。如果只需要 IPv6 VIP 而不需要 IPv6 公网访问，可以将 `ucloud-load-balancer-ipv6-bandwidth` 设置为 `0` 或负数，CloudProvider 将跳过 IPv6 网关查询和带宽开通，负载均衡仍为双栈，但 IPv6 VIP 无法从公网访问。
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-dualstack-no-ipv6-internet
+  annotations:
+    "service.beta.kubernetes.io/ucloud-load-balancer-listentype": "application"
+    "service.beta.kubernetes.io/ucloud-load-balancer-ip-version": "dualstack"
+    # 设置为 0 表示不开通 IPv6 公网带宽
+    "service.beta.kubernetes.io/ucloud-load-balancer-ipv6-bandwidth": "0"
+spec:
+  type: LoadBalancer
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  selector:
+    app: nginx
+```
+
+## 6. 查看 VIP 与注意事项
 
 1. 创建完成后，可通过 `kubectl get svc <service-name> -o yaml` 查看 `status.loadBalancer.ingress`，其中同时包含 IPv4 和 IPv6 地址。
 
